@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+    <style>
+        /* Tombol Pengatur di layar HP */
+        #controls {
+            position: fixed; top: 10px; left: 10px; z-index: 9999;
+            background: rgba(0,0,0,0.8); padding: 15px; color: white;
+            font-family: sans-serif; border-radius: 10px; width: 180px;
+        }
+        #controls button {
+            margin: 5px 2px; padding: 8px; width: 80px;
+            background: #444; color: white; border: 1px solid #666;
+        }
+        #startButton {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            z-index: 1000; padding: 15px 30px; background: #ff4757;
+            color: white; border: none; border-radius: 50px; font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="controls">
+        <b style="font-size: 14px;">🛠 Mode Setting</b><br><br>
+        Lebar:<br>
+        <button onclick="adjust('w', 0.01)">+</button> <button onclick="adjust('w', -0.01)">-</button><br>
+        Tinggi:<br>
+        <button onclick="adjust('h', 0.01)">+</button> <button onclick="adjust('h', -0.01)">-</button><br>
+        Posisi (Atas/Bawah):<br>
+        <button onclick="adjust('y', 0.01)">Atas</button> <button onclick="adjust('y', -0.01)">Bawah</button><br><br>
+        <button id="logBtn" style="background: #2ed573; width: 100%; border: none;">LIHAT ANGKA</button>
+    </div>
+
+    <button id="startButton">KLIK UNTUK MULAI AR</button>
+
+    <a-scene mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; uiScanning: no;" vr-mode-ui="enabled: false">
+        <a-assets>
+            <video id="kadoVideo" src="./video.mp4" loop="true" crossorigin="anonymous" playsinline webkit-playsinline></video>
+        </a-assets>
+
+        <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+        <a-entity mindar-image-target="targetIndex: 0" id="targetEntity">
+            <a-video id="videoDisplay" src="#kadoVideo" position="0 0 0"></a-video>
+        </a-entity>
+    </a-scene>
+
+    <script>
+        const vDisplay = document.querySelector('#videoDisplay');
+        const startButton = document.querySelector('#startButton');
+        const sceneEl = document.querySelector('a-scene');
+        
+        // Angka Awal
+        let w = 1.0; 
+        let h = 1.5; 
+        let y = 0;
+
+        // Fungsi Tombol
+        function adjust(type, val) {
+            if(type === 'w') w += val;
+            if(type === 'h') h += val;
+            if(type === 'y') y += val;
+            
+            vDisplay.setAttribute('width', w.toFixed(2));
+            vDisplay.setAttribute('height', h.toFixed(2));
+            vDisplay.setAttribute('position', `0 ${y.toFixed(2)} 0`);
+        }
+
+        // Lihat Angka Final
+        document.querySelector('#logBtn').addEventListener('click', () => {
+            alert(`CATAT ANGKA INI:\n\nLebar: ${w.toFixed(2)}\nTinggi: ${h.toFixed(2)}\nPosisi Y: ${y.toFixed(2)}`);
+        });
+
+        startButton.addEventListener('click', () => {
+            startButton.style.display = 'none';
+            sceneEl.systems["mindar-image-system"].start();
+            document.querySelector('#kadoVideo').play();
+        });
+    </script>
+</body>
+</html>
